@@ -6,7 +6,6 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 const generateAccessAndRefreshTokens = async (userId) => {
-  
   try {
     const user = await User.findById(userId);
 
@@ -22,7 +21,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
     return { accessToken, refreshToken };
   } catch (error) {
-    console.error(error.message || error )
+    console.error(error.message || error);
     // throw new ApiError(500, "Something went wrong while generating tokens");
   }
 };
@@ -67,25 +66,29 @@ const registerUser = asyncHandler(async (req, res) => {
   );
 
   if (!checkUserCreatedorNot) {
-    throw new ApiError(500,checkUserCreatedorNot, "Something went wrong during registration");
+    throw new ApiError(
+      500,
+      checkUserCreatedorNot,
+      "Something went wrong during registration"
+    );
   }
 
-   return res
-   .status(201)
-   .json(
-    new ApiResponse(
-      201,
-      checkUserCreatedorNot,
-      "User created successfully",
-    )
-   );
+  return res
+    .status(201)
+    .json(
+      new ApiResponse(201, checkUserCreatedorNot, "User created successfully")
+    );
 });
 
 const loginUser = asyncHandler(async (req, res) => {
   const { username, password } = req.body;
 
-  if (!username || !password) {
-    throw new ApiError(400, "Username and Password are required");
+  if (!username) {
+    throw new ApiError(400, "Username is required");
+  }
+
+  if (!password) {
+    throw new ApiError(400, " Please fill the password for proceed further");
   }
 
   const user = await User.findOne({ username });
@@ -110,7 +113,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
   const options = {
     httpOnly: true,
-    secure: true, 
+    secure: true,
   };
 
   return res
@@ -120,7 +123,9 @@ const loginUser = asyncHandler(async (req, res) => {
     .json(
       new ApiResponse(
         200,
-          loggedInUser, accessToken, refreshToken,
+        loggedInUser,
+        accessToken,
+        refreshToken,
         "User logged in successfully"
       )
     );
@@ -154,7 +159,6 @@ const loggedOutUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User Logged-Out"));
 });
 
-
 const updateAccountDetails = asyncHandler(async (req, res) => {
   const { fullName } = req.body;
 
@@ -166,7 +170,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
 
   if (!user) {
     throw new ApiError(404, "User not found");
-  } 
+  }
 
   const updatedUser = await User.findByIdAndUpdate(
     req.user?._id,
@@ -264,15 +268,14 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
 // });
 
 const changeCurrentUserPassword = asyncHandler(async (req, res) => {
-
   const { oldPassword, newPassword, confirmPassword } = req.body;
 
-// if(!oldPassword ||  !newPassword || !confirmPassword){
-//   throw new ApiError(
-//     400,
-//     "Please fill all fields to change password"
-//   )
-// }
+  // if(!oldPassword ||  !newPassword || !confirmPassword){
+  //   throw new ApiError(
+  //     400,
+  //     "Please fill all fields to change password"
+  //   )
+  // }
 
   const user = await User.findById(req.user?._id);
   if (!user) throw new ApiError(404, "User not found");
@@ -283,21 +286,19 @@ const changeCurrentUserPassword = asyncHandler(async (req, res) => {
       400,
       "Invalid User Password, Check Your Password and tryAgain!"
     );
-  } 
+  }
 
   user.password = newPassword;
 
   if (newPassword !== confirmPassword) {
-    throw new  ApiError(401, "Password Not Match, Please Check and TryAgain!");
+    throw new ApiError(401, "Password Not Match, Please Check and TryAgain!");
   }
 
   await user.save();
 
   return res
     .status(200)
-    .json(
-      new ApiResponse(200,  newPassword , "Password Change SuccessFully!")
-    );
+    .json(new ApiResponse(200, newPassword, "Password Change SuccessFully!"));
 });
 
 export {
@@ -308,5 +309,5 @@ export {
   updateAccountDetails,
   updateUserAvatar,
   // refereshAccessToken,
-  changeCurrentUserPassword
+  changeCurrentUserPassword,
 };
